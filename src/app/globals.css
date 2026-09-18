@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Design tokens
+
+   Zinc neutrals rather than pure black/white, a single indigo accent, and a
+   restrained 6px radius. Surfaces are separated by hairline borders instead of
+   shadows; shadows appear only on genuinely floating layers.
+   ========================================================================== */
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+
+  --text-2xs: 0.6875rem; /* 11px — timeline gutters, dense metadata */
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem; /* 13px — the workhorse size */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem; /* 14px */
+  --text-base--line-height: 1.375rem;
+}
+
+@layer base {
+  :root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.21 0.006 285.9);
+
+    --surface: oklch(0.985 0.001 286.4);
+    --surface-raised: oklch(1 0 0);
+
+    --muted: oklch(0.967 0.001 286.4);
+    --muted-foreground: oklch(0.552 0.014 285.9);
+
+    --border: oklch(0.92 0.004 286.3);
+    --border-strong: oklch(0.871 0.006 286.3);
+
+    --accent: oklch(0.511 0.196 264.4);
+    --accent-hover: oklch(0.457 0.19 264.4);
+    --accent-foreground: oklch(0.985 0 0);
+    --accent-subtle: oklch(0.962 0.026 264.4);
+    --accent-subtle-foreground: oklch(0.424 0.184 264.4);
+    --accent-ring: oklch(0.511 0.196 264.4 / 0.35);
+
+    --success: oklch(0.52 0.14 158);
+    --success-subtle: oklch(0.955 0.035 158);
+    --warning: oklch(0.58 0.14 71);
+    --warning-subtle: oklch(0.96 0.045 85);
+    --danger: oklch(0.55 0.2 25.3);
+    --danger-subtle: oklch(0.958 0.03 25.3);
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: oklch(0.165 0.004 285.8);
+    --foreground: oklch(0.955 0.002 286.3);
+
+    --surface: oklch(0.196 0.005 285.8);
+    --surface-raised: oklch(0.228 0.006 285.9);
+
+    --muted: oklch(0.243 0.006 286);
+    --muted-foreground: oklch(0.66 0.011 286);
+
+    --border: oklch(0.276 0.007 286);
+    --border-strong: oklch(0.336 0.009 286);
+
+    --accent: oklch(0.635 0.17 262.5);
+    --accent-hover: oklch(0.69 0.16 262.5);
+    --accent-foreground: oklch(0.145 0.005 285.8);
+    --accent-subtle: oklch(0.283 0.062 264.4);
+    --accent-subtle-foreground: oklch(0.82 0.09 262.5);
+    --accent-ring: oklch(0.635 0.17 262.5 / 0.4);
+
+    --success: oklch(0.7 0.14 158);
+    --success-subtle: oklch(0.28 0.055 158);
+    --warning: oklch(0.78 0.14 80);
+    --warning-subtle: oklch(0.3 0.05 71);
+    --danger: oklch(0.68 0.17 22);
+    --danger-subtle: oklch(0.29 0.07 22);
+
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-subtle-foreground: var(--accent-subtle-foreground);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv11", "ss01";
+    font-variation-settings: "opsz" 32;
+  }
+
+  /* Tabular figures everywhere numbers line up in a column. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  ::selection {
+    background: var(--accent-subtle);
+    color: var(--accent-subtle-foreground);
+  }
+}
+
+@layer utilities {
+  /* Thin, unobtrusive scrollbars — the timeline is scroll-heavy. */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Animations kept to short, functional fades — nothing decorative. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-ring);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 120ms ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-highlight {
+  animation: pulse-ring 1.4s ease-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
