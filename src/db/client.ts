@@ -18,7 +18,15 @@ const PGDATA_DIR = process.env.PGLITE_DATA_DIR ?? "./.pgdata";
 
 function connectionString(): string | null {
   const url = process.env.DATABASE_URL?.trim();
-  return url && url.length > 0 ? url : null;
+  if (!url) return null;
+
+  // node-postgres currently treats `sslmode=require` as certificate
+  // verification. Supabase's transaction pooler can present a certificate
+  // chain that is not available in serverless build images, so explicitly use
+  // the driver's encrypted, non-verifying mode for that connection-string
+  // spelling. This retains TLS in transit without making deployments depend on
+  // a platform-specific CA bundle.
+  return url.replace(/([?&])sslmode=require(?=&|$)/i, "$1sslmode=no-verify");
 }
 
 /** True when running against the embedded WASM PostgreSQL. */
@@ -38,7 +46,7 @@ function create(): Database {
 
     const pool = new Pool({
       connectionString: url,
-      ssl: url.includes("sslmode=require")
+      ssl: url.includes("sslmode=no-verify")
         ? { rejectUnauthorized: false }
         : undefined,
       max: 10,
@@ -80,7 +88,7 @@ export async function execRaw(sql: string): Promise<void> {
     const { Pool } = require("pg") as typeof import("pg");
     const pool = new Pool({
       connectionString: url,
-      ssl: url.includes("sslmode=require")
+      ssl: url.includes("sslmode=no-verify")
         ? { rejectUnauthorized: false }
         : undefined,
     });
